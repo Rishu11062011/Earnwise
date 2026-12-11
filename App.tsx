@@ -12,6 +12,15 @@ const ideas=[
 ];
 type Tab='Home'|'Ideas'|'Calculator'|'Planner'|'Tracker';
 const cash=(n:number)=>'₹'+Math.max(0,n).toLocaleString('en-IN',{maximumFractionDigits:2});
+
+// Keep this component outside App so TextInput does not lose focus on each keystroke.
+const Field=({label,value,set,keyboard='default'}:any)=>(
+ <View style={{marginTop:12}}>
+  <Text style={s.label}>{label}</Text>
+  <TextInput value={value} onChangeText={set} keyboardType={keyboard} placeholderTextColor={MUTED} style={s.input} blurOnSubmit={false} returnKeyType="next"/>
+ </View>
+);
+
 export default function App(){
  const [tab,setTab]=useState<Tab>('Home');
  const [cost,setCost]=useState('100'),[price,setPrice]=useState('180'),[qty,setQty]=useState('20');
@@ -26,7 +35,6 @@ export default function App(){
  const add=(kind:'Sale'|'Expense')=>{const n=Number(kind==='Sale'?sale:expense);if(n>0){setItems([{kind,amount:n,date:new Date().toLocaleDateString()},...items]);if(kind==='Sale')setSale('');else setExpense('');}};
  const plan=`BUSINESS: ${biz}\nCUSTOMER: ${buyer}\nOFFER: ${offer}\n\n1. Validate demand by speaking to at least five potential customers.\n2. Start small with a sample or pre-order; avoid buying large stock first.\n3. Calculate product cost, packaging, delivery, fees and a fair margin.\n4. Market with a clear demo and honest description.\n5. Record sales, expenses, refunds and customer feedback.\n6. Review the small test before investing more.`;
  const Btn=({label,fn,primary=false}:any)=><Pressable onPress={fn} style={[s.btn,primary&&{backgroundColor:G}]}><Text style={{color:primary?'#062016':WHITE,fontWeight:'800'}}>{label}</Text></Pressable>;
- const Field=({label,value,set,keyboard='default'}:any)=><View style={{marginTop:12}}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={set} keyboardType={keyboard} placeholderTextColor={MUTED} style={s.input}/></View>;
  const Card=({children}:any)=><View style={s.card}>{children}</View>;
  const Heading=({title,sub}:any)=><View style={{marginBottom:15}}><Text style={s.heading}>{title}</Text><Text style={s.muted}>{sub}</Text></View>;
  const home=<><View style={s.hero}><Text style={{color:G,fontWeight:'900',letterSpacing:2}}>YOUR BUSINESS TOOLKIT</Text><Text style={s.heroTitle}>Turn a small idea into a smart start.</Text><Text style={s.muted}>Plan carefully. Test demand. Track every rupee.</Text><Btn label="Explore business ideas →" primary fn={()=>setTab('Ideas')}/></View><Heading title="Quick tools" sub="Practical tools to make better decisions."/><View style={s.grid}>{(['Ideas','Calculator','Planner','Tracker'] as Tab[]).map((t,i)=><Pressable key={t} onPress={()=>setTab(t)} style={s.tile}><Text style={{fontSize:23}}>{['✦','∑','▤','◷'][i]}</Text><Text style={s.tileText}>{['Business ideas','Profit calculator','Business planner','Money tracker'][i]}</Text><Text style={s.muted}>Open tool ↗</Text></Pressable>)}</View><Card><Text style={s.cardTitle}>A smart first move</Text><Text style={s.body}>Talk to potential customers before spending money. A small test can teach you more than buying lots of stock.</Text></Card></>;
@@ -34,8 +42,5 @@ export default function App(){
  return <SafeAreaView style={s.safe}><StatusBar style="light"/><View style={s.header}><View><Text style={s.brand}>earn<Text style={{color:G}}>wise</Text></Text><Text style={s.muted}>BUSINESS & EARNING HUB</Text></View><Text style={s.badge}>START SMART</Text></View><ScrollView contentContainerStyle={s.content}>{content}<Text style={s.disclaimer}>Educational tool only. Earnings are not guaranteed. Check local rules, costs and age requirements before starting a business.</Text></ScrollView><View style={s.nav}>{(['Home','Ideas','Calculator','Planner','Tracker'] as Tab[]).map(t=><Pressable key={t} onPress={()=>setTab(t)} style={s.navItem}><Text style={{fontSize:18,color:tab===t?G:MUTED}}>{t==='Home'?'⌂':t==='Ideas'?'✦':t==='Calculator'?'∑':t==='Planner'?'▤':'◷'}</Text><Text style={{fontSize:10,color:tab===t?G:MUTED,fontWeight:'700'}}>{t}</Text></Pressable>)}</View></SafeAreaView>;
 }
 const s=StyleSheet.create({
- safe:{
-  flex:1,
-  backgroundColor:BG,
-  paddingTop:NativeStatusBar.currentHeight ?? 0,
-},
+ safe:{flex:1,backgroundColor:BG,paddingTop:NativeStatusBar.currentHeight ?? 0},header:{padding:18,borderBottomWidth:1,borderColor:'#26354B',flexDirection:'row',justifyContent:'space-between',alignItems:'center'},brand:{fontSize:27,fontWeight:'900',color:WHITE},badge:{color:G,borderWidth:1,borderColor:'#28684D',borderRadius:18,padding:8,fontSize:10,fontWeight:'900'},content:{padding:18,paddingBottom:30,maxWidth:760,width:'100%',alignSelf:'center'},hero:{backgroundColor:'#122B2A',borderWidth:1,borderColor:'#245548',borderRadius:20,padding:21,marginBottom:24},heroTitle:{fontSize:31,fontWeight:'900',color:WHITE,marginVertical:12},heading:{fontSize:22,fontWeight:'900',color:WHITE},muted:{fontSize:12,color:MUTED,lineHeight:18,marginTop:5},card:{backgroundColor:PANEL,borderColor:'#26354B',borderWidth:1,borderRadius:16,padding:16,marginBottom:13},cardTitle:{fontSize:16,fontWeight:'800',color:WHITE,marginBottom:7},body:{fontSize:13,color:'#D5DEEA',lineHeight:20,marginTop:7},label:{fontSize:10,color:MUTED,fontWeight:'900',letterSpacing:1,marginTop:13},input:{backgroundColor:'#0A1424',borderWidth:1,borderColor:'#2B3B53',borderRadius:10,padding:12,color:WHITE,marginTop:6},btn:{backgroundColor:'#1A2A40',borderWidth:1,borderColor:'#30445E',borderRadius:11,padding:13,alignItems:'center',marginTop:12,marginBottom:12},grid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:15},tile:{width:'48%',flexGrow:1,minHeight:110,backgroundColor:PANEL,borderColor:'#26354B',borderWidth:1,borderRadius:15,padding:15,justifyContent:'space-between'},tileText:{fontWeight:'800',color:WHITE,marginTop:8},result:{backgroundColor:'#0B1825',borderWidth:1,borderColor:'#245548',borderRadius:13,padding:14,marginTop:17,marginBottom:10},big:{fontSize:29,fontWeight:'900',color:G,marginTop:6},stat:{flex:1,backgroundColor:PANEL,borderColor:'#26354B',borderWidth:1,borderRadius:14,padding:14},statValue:{fontSize:19,color:WHITE,fontWeight:'900',marginTop:5},entry:{paddingVertical:12,borderBottomWidth:1,borderColor:'#26354B',flexDirection:'row',justifyContent:'space-between'},nav:{flexDirection:'row',justifyContent:'space-around',paddingTop:10,paddingBottom:24,borderTopWidth:1,borderColor:'#26354B',backgroundColor:'#0B1422'},navItem:{alignItems:'center',gap:3},disclaimer:{fontSize:10,color:MUTED,lineHeight:16,marginTop:15}
+});
