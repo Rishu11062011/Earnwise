@@ -5,9 +5,6 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
-    paths:
-      - 'earnwise/**'
-      - '.github/workflows/earnwise-build.yml'
 
 jobs:
   build:
@@ -25,19 +22,16 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        working-directory: earnwise
         run: npm install --no-audit --no-fund
 
       - name: Export web app
-        working-directory: earnwise
         run: npx expo export --platform web
 
       - name: Generate Android project
-        working-directory: earnwise
         run: npx expo prebuild --platform android --no-install
 
       - name: Build release APK
-        working-directory: earnwise/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --max-workers=1
@@ -46,13 +40,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: earnwise-android-apk
-          path: earnwise/android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
           name: earnwise-web-build
-          path: earnwise/dist/
+          path: dist/
           if-no-files-found: error
-          
