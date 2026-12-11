@@ -11,8 +11,8 @@
       "versionCode": 1
     },
     "web": {
-      "bundler": "metro",
-      "output": "static"
-    }
+  "bundler": "metro",
+  "output": "single"
+}
   }
 }
